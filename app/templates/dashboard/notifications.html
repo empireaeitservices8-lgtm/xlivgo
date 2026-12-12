@@ -1,0 +1,73 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Notifications — Super Admin{% endblock %}
+{% block page_title %}Push Notifications & Broadcasts{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">Send Notification</div>
+  </div>
+  <form method="post" class="form-grid">
+    {% csrf_token %}
+    <div class="field">
+      <label>Recipient</label>
+      <select name="user_id">
+        <option value="all">All Riders (Broadcast)</option>
+        {% for u in users %}
+          <option value="{{ u.id }}">{{ u.full_name }} ({{ u.phone_number }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label>Type</label>
+      <select name="notification_type">
+        {% for key, label in type_choices %}
+          <option value="{{ key }}">{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label>Title</label>
+      <input name="title" required placeholder="Weekend Offer!">
+    </div>
+    <div class="field">
+      <label>Message</label>
+      <input name="body" required placeholder="Use promo code for 30% off">
+    </div>
+    <button type="submit" class="btn btn-primary">Send Now</button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">Recent Notifications</div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Rider</th>
+          <th>Type</th>
+          <th>Title</th>
+          <th>Body</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for n in notifications %}
+        <tr>
+          <td><strong>{{ n.user.full_name }}</strong></td>
+          <td><span class="badge badge-purple">{{ n.get_notification_type_display }}</span></td>
+          <td>{{ n.title }}</td>
+          <td style="color:var(--muted);">{{ n.body }}</td>
+          <td>{% if n.is_read %}<span class="badge badge-gray">Read</span>{% else %}<span class="badge badge-amber">Unread</span>{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" style="color:var(--muted);">No notifications yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+

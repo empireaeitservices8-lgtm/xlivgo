@@ -1,0 +1,152 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Driver Details — Super Admin{% endblock %}
+{% block page_title %}Driver Verification & Profile{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+  <a href="{% url 'dashboard-drivers' %}" class="btn btn-outline btn-sm">← Back to Drivers</a>
+  <div style="display:flex;gap:8px;">
+    {% if driver.approval_status != 'approved' %}
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="quick_approval">
+      <input type="hidden" name="approval_status" value="approved">
+      <button type="submit" class="btn btn-primary btn-sm">Approve Driver</button>
+    </form>
+    {% endif %}
+    {% if driver.approval_status != 'rejected' %}
+    <form method="post" style="display:flex;gap:6px;align-items:center;">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="quick_approval">
+      <input type="hidden" name="approval_status" value="rejected">
+      <input type="text" name="rejection_reason" placeholder="Rejection reason (optional)" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);font-size:12px;">
+      <button type="submit" class="btn btn-outline btn-sm">Reject Driver</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="two-col">
+  <div class="card">
+    <div class="card-header">
+      <div style="display:flex;align-items:center;gap:12px;">
+        {% if driver.profile_photo %}
+          <img src="{{ driver.profile_photo.url }}" alt="{{ driver.full_name|default:driver.phone_number }}" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:1px solid var(--border);">
+        {% endif %}
+        <div class="card-title">{{ driver.full_name|default:driver.phone_number }}</div>
+      </div>
+      {% if driver.approval_status == 'approved' %}
+        <span class="badge badge-green">Approved</span>
+      {% elif driver.approval_status == 'rejected' %}
+        <span class="badge badge-red">Rejected</span>
+      {% else %}
+        <span class="badge badge-amber">{{ driver.get_approval_status_display }}</span>
+      {% endif %}
+    </div>
+    <p style="font-size:14px;color:var(--muted);margin-bottom:12px;">
+      {{ driver.phone_number }} · {{ driver.email|default:"No email" }} · {{ driver.city|default:"No city" }}
+    </p>
+    <p style="font-size:14px;margin-bottom:16px;">
+      <strong>Vehicle:</strong> {{ driver.get_vehicle_type_display }} — {{ driver.vehicle_model|default:"—" }} ({{ driver.vehicle_year|default:"—" }}, {{ driver.vehicle_color }}) · Plate: <code>{{ driver.plate_number|default:"—" }}</code> · Seats: {{ driver.seats }}
+    </p>
+    <form method="post" class="form-grid">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="update_verification">
+      <div class="field">
+        <label>Approval Status</label>
+        <select name="approval_status">
+          {% for key, label in approval_choices %}
+            <option value="{{ key }}" {% if driver.approval_status == key %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>Vehicle Inspection</label>
+        <select name="vehicle_inspection_status">
+          {% for key, label in inspection_choices %}
+            <option value="{{ key }}" {% if driver.vehicle_inspection_status == key %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field" style="display:flex;align-items:center;gap:8px;padding-bottom:8px;">
+        <input id="docs_ok" name="documents_verified" type="checkbox" {% if driver.documents_verified %}checked{% endif %} style="width:auto;">
+        <label for="docs_ok" style="margin:0;">Documents Verified</label>
+      </div>
+      <div class="field" style="display:flex;align-items:center;gap:8px;padding-bottom:8px;">
+        <input id="bg_ok" name="background_check_completed" type="checkbox" {% if driver.background_check_completed %}checked{% endif %} style="width:auto;">
+        <label for="bg_ok" style="margin:0;">Background Check</label>
+      </div>
+      <button type="submit" class="btn btn-primary">Save Verification</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Bank Accounts</div>
+    </div>
+    {% for b in bank_accounts %}
+      <div style="padding:12px;border:1px solid var(--border);border-radius:12px;margin-bottom:10px;">
+        <strong>{{ b.masked_account }}</strong> {% if b.is_primary %}<span class="badge badge-green">Primary</span>{% endif %}<br>
+        <span style="font-size:13px;color:var(--muted);">{{ b.account_holder_name }} · IFSC: {{ b.ifsc_code }} {% if b.upi_id %}· UPI: {{ b.upi_id }}{% endif %}</span>
+      </div>
+    {% empty %}
+      <p style="font-size:13px;color:var(--muted);">No bank account submitted yet.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">Uploaded Documents</div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Document</th>
+          <th>Valid Till</th>
+          <th>Status</th>
+          <th>Review Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for doc in documents %}
+        <tr>
+          <td>
+            <strong>{{ doc.get_doc_type_display }}</strong>
+            {% if doc.document_file %}<br><a href="{{ doc.document_file.url }}" target="_blank" style="font-size:12px;color:var(--primary);">View File</a>{% endif %}
+          </td>
+          <td>{{ doc.valid_till|date:"d M Y"|default:"—" }}</td>
+          <td>
+            {% if doc.status == 'verified' %}
+              <span class="badge badge-green">Verified</span>
+            {% elif doc.status == 'rejected' %}
+              <span class="badge badge-red">Rejected</span>
+            {% else %}
+              <span class="badge badge-amber">{{ doc.get_status_display }}</span>
+            {% endif %}
+          </td>
+          <td>
+            <form method="post" style="display:flex;gap:6px;flex-wrap:wrap;">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="update_doc">
+              <input type="hidden" name="doc_id" value="{{ doc.id }}">
+              <select name="doc_status" style="padding:5px 8px;border-radius:8px;border:1px solid var(--border);font-size:12px;">
+                <option value="verified" {% if doc.status == 'verified' %}selected{% endif %}>Verify</option>
+                <option value="rejected" {% if doc.status == 'rejected' %}selected{% endif %}>Reject</option>
+                <option value="uploaded" {% if doc.status == 'uploaded' %}selected{% endif %}>Pending</option>
+              </select>
+              <input name="rejection_reason" value="{{ doc.rejection_reason }}" placeholder="Reason (if rejected)" style="padding:5px 8px;border-radius:8px;border:1px solid var(--border);font-size:12px;">
+              <button type="submit" class="btn btn-primary btn-sm">Update</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" style="color:var(--muted);">No documents uploaded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+

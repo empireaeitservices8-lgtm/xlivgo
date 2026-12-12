@@ -1,0 +1,92 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Driver Incentives — Super Admin{% endblock %}
+{% block page_title %}Driver Incentives & Peak Hours{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">Create Driver Incentive / Quest</div>
+  </div>
+  <form method="post" class="form-grid">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="create_incentive">
+    <div class="field">
+      <label>Type</label>
+      <select name="incentive_type">
+        {% for key, label in type_choices %}
+          <option value="{{ key }}">{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label>Title</label>
+      <input name="title" required placeholder="Complete 20 trips">
+    </div>
+    <div class="field">
+      <label>Subtitle</label>
+      <input name="subtitle" placeholder="Earn a ₹1,500 bonus">
+    </div>
+    <div class="field">
+      <label>Target Trips</label>
+      <input name="target_trips" type="number" value="20">
+    </div>
+    <div class="field">
+      <label>Bonus Amount (₹)</label>
+      <input name="bonus_amount" type="number" step="0.01" value="1500">
+    </div>
+    <div class="field">
+      <label>Multiplier (e.g. 1.5)</label>
+      <input name="multiplier" type="number" step="0.1" placeholder="1.3">
+    </div>
+    <div class="field">
+      <label>Time Window</label>
+      <input name="time_window" placeholder="7:00 AM - 10:00 AM">
+    </div>
+    <button type="submit" class="btn btn-primary">+ Create Incentive</button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">Active Quests & Peak Hours</div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Title</th>
+          <th>Reward / Multiplier</th>
+          <th>Window</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for inc in incentives %}
+        <tr>
+          <td><span class="badge badge-purple">{{ inc.get_incentive_type_display }}</span></td>
+          <td><strong>{{ inc.title }}</strong><br><span style="font-size:12px;color:var(--muted);">{{ inc.subtitle }}</span></td>
+          <td>
+            {% if inc.multiplier %}<strong>{{ inc.multiplier }}x</strong>{% else %}<strong>₹{{ inc.bonus_amount }}</strong> ({{ inc.target_trips }} trips){% endif %}
+          </td>
+          <td>{{ inc.time_window|default:"All week" }}</td>
+          <td>{% if inc.is_active %}<span class="badge badge-green">Active</span>{% else %}<span class="badge badge-gray">Inactive</span>{% endif %}</td>
+          <td>
+            <form method="post">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="toggle_active">
+              <input type="hidden" name="incentive_id" value="{{ inc.id }}">
+              <button type="submit" class="btn btn-outline btn-sm">{% if inc.is_active %}Disable{% else %}Enable{% endif %}</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" style="color:var(--muted);">No incentives yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+

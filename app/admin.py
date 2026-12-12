@@ -3,6 +3,10 @@ from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 
 from .models import (
     Driver,
+    DriverBankAccount,
+    DriverDocument,
+    DriverIncentive,
+    DriverPayout,
     EmergencyContact,
     Notification,
     OTPVerification,
@@ -17,9 +21,9 @@ from .models import (
     WalletTransaction,
 )
 
-admin.site.site_header = 'Zipo Admin Panel'
-admin.site.site_title = 'Zipo Admin'
-admin.site.index_title = 'Zipo User Ride-Hailing Management'
+admin.site.site_header = 'XlivGo Admin Panel'
+admin.site.site_title = 'XlivGo Admin'
+admin.site.index_title = 'XlivGo (xlivgouser & xlivgodriver) Management'
 
 
 class SavedPlaceInline(admin.TabularInline):
@@ -123,21 +127,75 @@ class VehicleCategoryAdmin(admin.ModelAdmin):
     prepopulated_fields = {'slug': ('name',)}
 
 
+class DriverDocumentInline(admin.TabularInline):
+    model = DriverDocument
+    extra = 0
+
+
+class DriverBankAccountInline(admin.TabularInline):
+    model = DriverBankAccount
+    extra = 0
+
+
 @admin.register(Driver)
 class DriverAdmin(admin.ModelAdmin):
     list_display = (
         'id',
         'full_name',
         'phone_number',
+        'approval_status',
+        'onboarding_step',
+        'documents_verified',
         'vehicle_category',
         'vehicle_model',
         'plate_number',
         'rating',
         'is_online',
         'is_available',
+        'created_at',
     )
-    list_filter = ('vehicle_category', 'is_online', 'is_available')
-    search_fields = ('full_name', 'phone_number', 'plate_number', 'vehicle_model')
+    list_filter = ('approval_status', 'documents_verified', 'vehicle_category', 'is_online', 'is_available')
+    search_fields = ('full_name', 'phone_number', 'email', 'plate_number', 'vehicle_model')
+    inlines = [DriverDocumentInline, DriverBankAccountInline]
+    actions = ['approve_selected_drivers', 'reject_selected_drivers']
+
+    @admin.action(description='Approve selected drivers')
+    def approve_selected_drivers(self, request, queryset):
+        queryset.update(
+            approval_status='approved',
+            documents_verified=True,
+            background_check_completed=True,
+            is_available=True,
+        )
+
+    @admin.action(description='Reject selected drivers')
+    def reject_selected_drivers(self, request, queryset):
+        queryset.update(approval_status='rejected', is_online=False, is_available=False)
+
+
+@admin.register(DriverDocument)
+class DriverDocumentAdmin(admin.ModelAdmin):
+    list_display = ('id', 'driver', 'doc_type', 'status', 'valid_till', 'uploaded_at')
+    list_filter = ('doc_type', 'status')
+    search_fields = ('driver__full_name', 'driver__phone_number')
+
+
+@admin.register(DriverBankAccount)
+class DriverBankAccountAdmin(admin.ModelAdmin):
+    list_display = ('id', 'driver', 'bank_name', 'account_holder_name', 'ifsc_code', 'is_primary')
+    search_fields = ('driver__full_name', 'driver__phone_number', 'account_holder_name')
+
+
+@admin.register(DriverPayout)
+class DriverPayoutAdmin(admin.ModelAdmin):
+    list_display = ('id', 'driver', 'payout_type', 'amount', 'status', 'created_at', 'paid_at')
+    list_filter = ('payout_type', 'status')
+
+
+@admin.register(DriverIncentive)
+class DriverIncentiveAdmin(admin.ModelAdmin):
+    list_display = ('id', 'title', 'incentive_type', 'target_trips', 'bonus_amount', 'is_active')
+    list_filter = ('incentive_type', 'is_active')
 
 
 @admin.register(Ride)

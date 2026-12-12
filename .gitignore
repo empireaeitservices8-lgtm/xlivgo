@@ -22,3 +22,8 @@ staticfiles/
 .DS_Store
 Thumbs.db
 
+
+# Firebase service accounts & zips
+firebase_*.json
+*.zip
+xlivgodriver/

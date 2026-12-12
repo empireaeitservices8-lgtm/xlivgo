@@ -36,3 +36,39 @@ def estimate_ride_fare(vehicle_category, distance_km: Decimal, duration_min: int
     total_fare = (base_fare - discount).quantize(Decimal('0.01'))
     return base_fare, discount, total_fare
 
+
+def format_rating_value(avg_val):
+    """Format a dynamic average rating cleanly (e.g. 4 -> '4', 4.5 -> '4.5', None -> None)."""
+    if avg_val is None:
+        return None
+    dec = Decimal(str(avg_val)).quantize(Decimal('0.01'))
+    formatted = f'{dec:f}'.rstrip('0').rstrip('.')
+    return formatted or '0'
+
+
+def get_driver_actual_rating(driver):
+    """Return average rating exclusively from actual rider reviews, or None if never rated."""
+    if not driver:
+        return None
+    from django.db.models import Avg
+    from .models import Ride
+
+    avg = Ride.objects.filter(
+        driver=driver, user_rating_given__isnull=False
+    ).aggregate(avg=Avg('user_rating_given'))['avg']
+    return format_rating_value(avg)
+
+
+def get_user_actual_rating(user):
+    """Return average rating from actual driver ratings given to this rider, or None if never rated."""
+    if not user:
+        return None
+    from django.db.models import Avg
+    from .models import Ride
+
+    avg = Ride.objects.filter(
+        user=user, driver_rating_given__isnull=False
+    ).aggregate(avg=Avg('driver_rating_given'))['avg']
+    return format_rating_value(avg)
+
+

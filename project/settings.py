@@ -10,11 +10,23 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
-from datetime import timedelta
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+_env_file = BASE_DIR / '.env'
+if _env_file.exists():
+    for _line in _env_file.read_text(encoding='utf-8').splitlines():
+        _line = _line.strip()
+        if _line and not _line.startswith('#') and '=' in _line:
+            _k, _v = _line.split('=', 1)
+            os.environ.setdefault(_k.strip(), _v.strip().strip('"').strip("'"))
+
+# Server-to-server integration (Account 2 User/Admin -> Account 1 Driver Backend)
+DRIVER_BACKEND_URL = os.environ.get('DRIVER_BACKEND_URL', '').strip().rstrip('/')
+INTERNAL_SERVICE_SECRET = os.environ.get('INTERNAL_SERVICE_SECRET', '').strip()
 
 
 # Quick-start development settings - unsuitable for production
@@ -40,7 +52,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'corsheaders',
     'rest_framework',
-    'rest_framework_simplejwt',
+    'rest_framework.authtoken',
     'drf_spectacular',
     'app',
 ]
@@ -79,12 +91,28 @@ WSGI_APPLICATION = 'project.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+if os.environ.get('USE_MYSQL', '0') == '1':
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.mysql',
+            'NAME': os.environ.get('DB_NAME', 'xlivgouser$default'),
+            'USER': os.environ.get('DB_USER', 'xlivgouser'),
+            'PASSWORD': os.environ.get('DB_PASSWORD', 'YOUR_MYSQL_PASSWORD'),
+            'HOST': os.environ.get('DB_HOST', 'xlivgouser.mysql.pythonanywhere-services.com'),
+            'PORT': os.environ.get('DB_PORT', '3306'),
+            'OPTIONS': {
+                'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
+                'charset': 'utf8mb4',
+            },
+        }
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 
 
 # Password validation
@@ -122,8 +150,17 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+FIREBASE_CREDENTIALS_PATH = BASE_DIR / 'firebase_service_account.json'
+
+CSRF_TRUSTED_ORIGINS = [
+    'https://xlivgouser.pythonanywhere.com',
+    'https://xlivdriver.pythonanywhere.com',
+    'https://xlivgodriver.pythonanywhere.com',
+]
 
 AUTH_USER_MODEL = 'app.User'
 
@@ -131,8 +168,7 @@ CORS_ALLOW_ALL_ORIGINS = True
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
-        'rest_framework_simplejwt.authentication.JWTAuthentication',
-        'rest_framework.authentication.SessionAuthentication',
+        'rest_framework.authentication.TokenAuthentication',
     ),
     'DEFAULT_PERMISSION_CLASSES': (
         'rest_framework.permissions.IsAuthenticated',
@@ -140,16 +176,9 @@ REST_FRAMEWORK = {
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
 }
 
-SIMPLE_JWT = {
-    'ACCESS_TOKEN_LIFETIME': timedelta(days=7),
-    'REFRESH_TOKEN_LIFETIME': timedelta(days=30),
-    'ROTATE_REFRESH_TOKENS': True,
-    'AUTH_HEADER_TYPES': ('Bearer',),
-}
-
 SPECTACULAR_SETTINGS = {
-    'TITLE': 'Zipo User App API',
-    'DESCRIPTION': 'Backend REST API for the Zipo User ride-hailing application.',
+    'TITLE': 'XlivGo API (xlivgouser & xlivgodriver)',
+    'DESCRIPTION': 'Backend REST API for xlivgouser and xlivgodriver applications.',
     'VERSION': '1.0.0',
     'SERVE_INCLUDE_SCHEMA': False,
 }

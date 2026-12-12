@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import date, timedelta
 from decimal import Decimal
 
 from django.core.management.base import BaseCommand
@@ -6,6 +6,10 @@ from django.utils import timezone
 
 from app.models import (
     Driver,
+    DriverBankAccount,
+    DriverDocument,
+    DriverIncentive,
+    DriverPayout,
     EmergencyContact,
     Notification,
     PaymentMethod,
@@ -25,7 +29,7 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         # 1. Superuser for Admin Panel
         admin_user, created = User.objects.get_or_create(
-            username='admin',
+            username='super_admin',
             defaults={
                 'email': 'admin@zipo.app',
                 'first_name': 'Zipo',
@@ -36,7 +40,7 @@ class Command(BaseCommand):
                 'accepted_terms': True,
             },
         )
-        admin_user.set_password('Admin@1234')
+        admin_user.set_password('admin@54321')
         admin_user.is_staff = True
         admin_user.is_superuser = True
         admin_user.save()
@@ -119,9 +123,129 @@ class Command(BaseCommand):
                     'heading': heading,
                     'is_online': True,
                     'is_available': True,
+                    'approval_status': 'approved',
+                    'documents_verified': True,
+                    'background_check_completed': True,
+                    'vehicle_inspection_status': 'completed',
                 },
             )
+            if drv.approval_status != 'approved':
+                drv.approval_status = 'approved'
+                drv.documents_verified = True
+                drv.background_check_completed = True
+                drv.save(update_fields=['approval_status', 'documents_verified', 'background_check_completed'])
             drivers[slug] = drv
+
+        # 4b. Featured Driver (Daniel Kurian from Driver App screenshots)
+        daniel_user, _ = User.objects.get_or_create(
+            phone_number='9876543211',
+            defaults={
+                'username': 'daniel_kurian',
+                'country_code': '+91',
+                'first_name': 'Daniel',
+                'last_name': 'Kurian',
+                'email': 'daniel.k@email.com',
+                'is_phone_verified': True,
+                'is_profile_completed': True,
+                'accepted_terms': True,
+            },
+        )
+        daniel_driver, _ = Driver.objects.get_or_create(
+            phone_number='9876543211',
+            defaults={
+                'user': daniel_user,
+                'full_name': 'Daniel Kurian',
+                'country_code': '+91',
+                'email': 'daniel.k@email.com',
+                'city': 'Kozhikode, Kerala',
+                'rating': Decimal('4.92'),
+                'total_trips': 1240,
+                'vehicle_category': cat_map['comfort'],
+                'vehicle_type': 'car',
+                'vehicle_model': 'Toyota Camry',
+                'vehicle_year': 2022,
+                'vehicle_color': 'White',
+                'plate_number': 'KL 11 AB 1234',
+                'seats': '4',
+                'onboarding_step': 4,
+                'approval_status': 'approved',
+                'documents_verified': True,
+                'background_check_completed': True,
+                'vehicle_inspection_status': 'scheduled',
+                'vehicle_inspection_date': timezone.now() + timedelta(days=2),
+                'wallet_balance': Decimal('3120.00'),
+                'online_hours_today': Decimal('4.5'),
+                'tips_total': Decimal('320.00'),
+                'is_online': False,
+                'is_available': True,
+            },
+        )
+        if not daniel_driver.documents.exists():
+            DriverDocument.objects.bulk_create([
+                DriverDocument(driver=daniel_driver, doc_type='driving_licence', valid_till=date(2031, 12, 31), status='verified'),
+                DriverDocument(driver=daniel_driver, doc_type='vehicle_rc', valid_till=date(2034, 12, 31), status='verified'),
+                DriverDocument(driver=daniel_driver, doc_type='vehicle_insurance', valid_till=date(2027, 12, 12), status='uploaded'),
+                DriverDocument(driver=daniel_driver, doc_type='aadhaar_id', status='uploaded'),
+                DriverDocument(driver=daniel_driver, doc_type='profile_photo', status='verified'),
+            ])
+        bank = DriverBankAccount.objects.filter(
+            driver=daniel_driver,
+            account_number='123456786721',
+        ).first()
+        if not bank:
+            bank = DriverBankAccount.objects.create(
+                driver=daniel_driver,
+                account_number='123456786721',
+                account_holder_name='Daniel Kurian',
+                bank_name='HDFC Bank',
+                ifsc_code='HDFC0001234',
+                upi_id='daniel@upi',
+                is_primary=True,
+            )
+        if not daniel_driver.payouts.exists():
+            DriverPayout.objects.bulk_create([
+                DriverPayout(driver=daniel_driver, bank_account=bank, payout_type='weekly', amount=Decimal('7980.00'), status='paid', paid_at=timezone.now() - timedelta(days=7)),
+                DriverPayout(driver=daniel_driver, bank_account=bank, payout_type='weekly', amount=Decimal('8240.00'), status='paid', paid_at=timezone.now() - timedelta(days=14)),
+                DriverPayout(driver=daniel_driver, bank_account=bank, payout_type='instant', amount=Decimal('1500.00'), status='pending'),
+            ])
+
+        # 4c. Driver Incentives
+        if not DriverIncentive.objects.exists():
+            DriverIncentive.objects.bulk_create([
+                DriverIncentive(
+                    title='Complete 20 trips',
+                    subtitle='Earn a ₹1,500 bonus',
+                    incentive_type='weekly_quest',
+                    target_trips=20,
+                    bonus_amount=Decimal('1500.00'),
+                    valid_until=timezone.now() + timedelta(days=2),
+                    is_active=True,
+                ),
+                DriverIncentive(
+                    title='Morning rush',
+                    subtitle='Higher demand fare boost',
+                    incentive_type='peak_hour',
+                    multiplier=Decimal('1.30'),
+                    time_window='7:00 AM - 10:00 AM',
+                    is_active=True,
+                ),
+                DriverIncentive(
+                    title='Evening rush',
+                    subtitle='Peak evening fare boost',
+                    incentive_type='peak_hour',
+                    multiplier=Decimal('1.50'),
+                    time_window='5:00 PM - 9:00 PM',
+                    is_active=True,
+                ),
+                DriverIncentive(
+                    title='3-trip streak',
+                    subtitle='Do 3 trips in a row, get ₹100 extra',
+                    incentive_type='streak',
+                    target_trips=3,
+                    bonus_amount=Decimal('100.00'),
+                    is_active=True,
+                ),
+            ])
 
         # 5. Promo Offers
         now = timezone.now()

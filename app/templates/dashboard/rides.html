@@ -1,0 +1,78 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Ride Booking — Super Admin{% endblock %}
+{% block page_title %}Ride Booking{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">All Rides</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <a href="?status=all" class="btn btn-sm {% if status_filter == 'all' %}btn-primary{% else %}btn-outline{% endif %}">All</a>
+      {% for key, label in status_choices %}
+        <a href="?status={{ key }}" class="btn btn-sm {% if status_filter == key %}btn-primary{% else %}btn-outline{% endif %}">{{ label }}</a>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>User</th>
+          <th>Time</th>
+          <th>Route</th>
+          <th>Category</th>
+          <th>Driver</th>
+          <th>PIN</th>
+          <th>Fare</th>
+          <th>Status</th>
+          <th>Update</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rides %}
+        <tr>
+          <td style="white-space:nowrap;">#{{ r.id }}</td>
+          <td style="white-space:nowrap;"><strong>{{ r.user.full_name }}</strong></td>
+          <td style="white-space:nowrap;color:var(--muted);font-size:13px;">{{ r.created_at|date:"d M, h:i A" }}</td>
+          <td>
+            <span style="white-space:nowrap;">{{ r.pickup_address }} → <strong>{{ r.dropoff_address }}</strong></span><br>
+            <span style="font-size:12px;color:var(--muted);">{{ r.distance_km }} km · {{ r.duration_min }} min</span>
+          </td>
+          <td style="white-space:nowrap;"><span class="badge badge-purple">{{ r.vehicle_category.name }}</span></td>
+          <td style="white-space:nowrap;">{% if r.driver %}{{ r.driver.full_name }}{% else %}<span style="color:var(--muted);">Unassigned</span>{% endif %}</td>
+          <td style="white-space:nowrap;"><code>{{ r.ride_pin }}</code></td>
+          <td style="white-space:nowrap;">
+            <strong>₹{{ r.total_fare }}</strong><br>
+            <span style="font-size:11px;color:var(--muted);">{{ r.payment_method_type|upper }} · {{ r.payment_status }}</span>
+          </td>
+          <td style="white-space:nowrap;">
+            {% if r.status == 'completed' %}
+              <span class="badge badge-green">Completed</span>
+            {% elif r.status == 'cancelled' %}
+              <span class="badge badge-red">Cancelled</span>
+            {% else %}
+              <span class="badge badge-amber">{{ r.get_status_display }}</span>
+            {% endif %}
+          </td>
+          <td style="white-space:nowrap;">
+            <form method="post" style="display:flex;gap:6px;align-items:center;">
+              {% csrf_token %}
+              <input type="hidden" name="ride_id" value="{{ r.id }}">
+              <select name="status" style="padding:6px 8px;border-radius:8px;border:1px solid var(--border);font-size:12px;">
+                {% for key, label in status_choices %}
+                  <option value="{{ key }}" {% if r.status == key %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="btn btn-primary btn-sm">Save</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="10" style="color:var(--muted);">No rides found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

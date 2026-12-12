@@ -1,0 +1,109 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Users & Drivers — Super Admin{% endblock %}
+{% block page_title %}Users &amp; Drivers{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header" style="flex-wrap:wrap;gap:10px;">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <div class="card-title">All Registered Users &amp; Drivers</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <a href="?role=all{% if q %}&q={{ q }}{% endif %}" class="btn btn-sm {% if role_filter == 'all' %}btn-primary{% else %}btn-outline{% endif %}">All</a>
+        <a href="?role=drivers{% if q %}&q={{ q }}{% endif %}" class="btn btn-sm {% if role_filter == 'drivers' %}btn-primary{% else %}btn-outline{% endif %}">Drivers</a>
+        <a href="?role=pending{% if q %}&q={{ q }}{% endif %}" class="btn btn-sm {% if role_filter == 'pending' %}btn-primary{% else %}btn-outline{% endif %}">Pending Approval</a>
+        <a href="?role=riders{% if q %}&q={{ q }}{% endif %}" class="btn btn-sm {% if role_filter == 'riders' %}btn-primary{% else %}btn-outline{% endif %}">Riders</a>
+      </div>
+    </div>
+    <form method="get" style="display:flex;gap:8px;">
+      <input type="hidden" name="role" value="{{ role_filter }}">
+      <input type="text" name="q" value="{{ q }}" placeholder="Search name, phone, email..." style="padding:8px 12px;border-radius:10px;border:1px solid var(--border);font-size:13px;">
+      <button type="submit" class="btn btn-primary btn-sm">Search</button>
+    </form>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Role</th>
+          <th>Phone</th>
+          <th>Email</th>
+          <th>Wallet</th>
+          <th>Approval / Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td style="white-space:nowrap;">
+            <strong>{% if u.driver_profile and u.driver_profile.full_name %}{{ u.driver_profile.full_name }}{% else %}{{ u.full_name|default:u.username }}{% endif %}</strong>
+          </td>
+          <td style="white-space:nowrap;">
+            {% if u.driver_profile %}
+              <span class="badge badge-purple">Driver</span>
+            {% else %}
+              <span class="badge badge-gray">Rider</span>
+            {% endif %}
+          </td>
+          <td style="white-space:nowrap;">{{ u.phone_number|default:"—" }}</td>
+          <td>{% if u.driver_profile and u.driver_profile.email %}{{ u.driver_profile.email }}{% else %}{{ u.email|default:"—" }}{% endif %}</td>
+          <td style="white-space:nowrap;">
+            <strong>₹{% if u.driver_profile %}{{ u.driver_profile.wallet_balance }}{% elif u.wallet %}{{ u.wallet.balance }}{% else %}0.00{% endif %}</strong>
+          </td>
+          <td style="white-space:nowrap;">
+            {% if u.driver_profile %}
+              {% if u.driver_profile.approval_status == 'approved' %}
+                <span class="badge badge-green">Approved</span>
+              {% elif u.driver_profile.approval_status == 'rejected' %}
+                <span class="badge badge-red">Rejected</span>
+              {% else %}
+                <span class="badge badge-amber">{{ u.driver_profile.get_approval_status_display }}</span>
+              {% endif %}
+            {% else %}
+              {% if u.is_active %}
+                <span class="badge badge-green">Active</span>
+              {% else %}
+                <span class="badge badge-red">Blocked</span>
+              {% endif %}
+            {% endif %}
+          </td>
+          <td style="white-space:nowrap;">
+            <div style="display:flex;gap:6px;align-items:center;">
+              {% if u.driver_profile %}
+                {% if u.driver_profile.approval_status != 'approved' %}
+                <form method="post">
+                  {% csrf_token %}
+                  <input type="hidden" name="user_id" value="{{ u.id }}">
+                  <input type="hidden" name="action" value="approve_driver">
+                  <button type="submit" class="btn btn-primary btn-sm">Approve</button>
+                </form>
+                {% endif %}
+                {% if u.driver_profile.approval_status != 'rejected' %}
+                <form method="post">
+                  {% csrf_token %}
+                  <input type="hidden" name="user_id" value="{{ u.id }}">
+                  <input type="hidden" name="action" value="reject_driver">
+                  <button type="submit" class="btn btn-outline btn-sm">Reject</button>
+                </form>
+                {% endif %}
+                <a href="{% url 'dashboard-driver-detail' u.driver_profile.id %}" class="btn btn-outline btn-sm">Details</a>
+              {% else %}
+                <form method="post">
+                  {% csrf_token %}
+                  <input type="hidden" name="user_id" value="{{ u.id }}">
+                  <input type="hidden" name="action" value="toggle_active">
+                  <button type="submit" class="btn btn-outline btn-sm">{% if u.is_active %}Block{% else %}Unblock{% endif %}</button>
+                </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" style="color:var(--muted);">No users found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

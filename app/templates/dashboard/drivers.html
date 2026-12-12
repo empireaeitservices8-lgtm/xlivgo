@@ -1,0 +1,148 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Drivers — Super Admin{% endblock %}
+{% block page_title %}Drivers Management{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">Add New Driver</div>
+  </div>
+  <form method="post" class="form-grid">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="add_driver">
+    <div class="field">
+      <label>Full Name</label>
+      <input name="full_name" required placeholder="e.g. Rajesh Kumar">
+    </div>
+    <div class="field">
+      <label>Phone Number</label>
+      <input name="phone_number" required placeholder="9847000099">
+    </div>
+    <div class="field">
+      <label>Place</label>
+      <input name="city" placeholder="Kozhikode, Kerala">
+    </div>
+    <div class="field">
+      <label>Vehicle Category</label>
+      <select name="vehicle_category" required>
+        {% for cat in categories %}
+          <option value="{{ cat.id }}">{{ cat.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label>Vehicle Model</label>
+      <input name="vehicle_model" required placeholder="Toyota Camry">
+    </div>
+    <div class="field">
+      <label>Color</label>
+      <input name="vehicle_color" value="White">
+    </div>
+    <div class="field">
+      <label>Plate Number</label>
+      <input name="plate_number" required placeholder="KL 11 AB 1234">
+    </div>
+    <button type="submit" class="btn btn-primary">+ Add Driver</button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-header" style="flex-wrap:wrap;gap:10px;">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <div class="card-title">Fleet Drivers</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <a href="?status=all{% if q %}&q={{ q }}{% endif %}" class="btn btn-sm {% if status_filter == 'all' %}btn-primary{% else %}btn-outline{% endif %}">All ({{ counts.all }})</a>
+        <a href="?status=pending{% if q %}&q={{ q }}{% endif %}" class="btn btn-sm {% if status_filter == 'pending' %}btn-primary{% else %}btn-outline{% endif %}">Pending Approval ({{ counts.pending }})</a>
+        <a href="?status=under_review{% if q %}&q={{ q }}{% endif %}" class="btn btn-sm {% if status_filter == 'under_review' %}btn-primary{% else %}btn-outline{% endif %}">Under Review ({{ counts.under_review }})</a>
+        <a href="?status=approved{% if q %}&q={{ q }}{% endif %}" class="btn btn-sm {% if status_filter == 'approved' %}btn-primary{% else %}btn-outline{% endif %}">Approved ({{ counts.approved }})</a>
+        <a href="?status=rejected{% if q %}&q={{ q }}{% endif %}" class="btn btn-sm {% if status_filter == 'rejected' %}btn-primary{% else %}btn-outline{% endif %}">Rejected ({{ counts.rejected }})</a>
+      </div>
+    </div>
+    <form method="get" style="display:flex;gap:8px;">
+      <input type="hidden" name="status" value="{{ status_filter }}">
+      <input type="text" name="q" value="{{ q }}" placeholder="Search driver, phone, plate..." style="padding:8px 12px;border-radius:10px;border:1px solid var(--border);font-size:13px;">
+      <button type="submit" class="btn btn-primary btn-sm">Search</button>
+    </form>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Driver</th>
+          <th>Phone</th>
+          <th>Place</th>
+          <th>Vehicle</th>
+          <th>Plate</th>
+          <th>Approval</th>
+          <th>Rating</th>
+          <th>Wallet</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in drivers %}
+        <tr>
+          <td style="white-space:nowrap;"><strong>{{ d.full_name|default:d.phone_number }}</strong></td>
+          <td style="white-space:nowrap;">{{ d.phone_number }}</td>
+          <td style="white-space:nowrap;">{{ d.city|default:"—" }}</td>
+          <td style="white-space:nowrap;">
+            {% if d.vehicle_category %}<span class="badge badge-purple" style="margin-right:6px;">{{ d.vehicle_category.name }}</span>{% endif %}
+            {{ d.vehicle_model|default:"—" }}
+          </td>
+          <td style="white-space:nowrap;"><code>{{ d.plate_number|default:"—" }}</code></td>
+          <td style="white-space:nowrap;">
+            {% if d.approval_status == 'approved' %}
+              <span class="badge badge-green">Approved</span>
+            {% elif d.approval_status == 'rejected' %}
+              <span class="badge badge-red">Rejected</span>
+            {% else %}
+              <span class="badge badge-amber">{{ d.get_approval_status_display }}</span>
+            {% endif %}
+          </td>
+          <td style="white-space:nowrap;">{% if d.actual_rating %}★ {{ d.actual_rating }}{% else %}—{% endif %}</td>
+          <td style="white-space:nowrap;"><strong>₹{{ d.wallet_balance }}</strong></td>
+          <td style="white-space:nowrap;">
+            {% if d.is_online %}
+              <span class="badge badge-green">Online</span>
+            {% else %}
+              <span class="badge badge-gray">Offline</span>
+            {% endif %}
+          </td>
+          <td style="white-space:nowrap;">
+            <div style="display:flex;gap:6px;">
+              <a href="{% url 'dashboard-driver-detail' d.id %}" class="btn btn-primary btn-sm">Docs & Details</a>
+              {% if d.approval_status == 'pending' or d.approval_status == 'under_review' %}
+              <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="set_approval">
+                <input type="hidden" name="driver_id" value="{{ d.id }}">
+                <input type="hidden" name="approval_status" value="approved">
+                <button type="submit" class="btn btn-primary btn-sm">Approve</button>
+              </form>
+              <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="set_approval">
+                <input type="hidden" name="driver_id" value="{{ d.id }}">
+                <input type="hidden" name="approval_status" value="rejected">
+                <button type="submit" class="btn btn-outline btn-sm">Reject</button>
+              </form>
+              {% elif d.approval_status == 'approved' %}
+              <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="toggle_online">
+                <input type="hidden" name="driver_id" value="{{ d.id }}">
+                <button type="submit" class="btn btn-outline btn-sm">{% if d.is_online %}Offline{% else %}Online{% endif %}</button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="10" style="color:var(--muted);">No drivers found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

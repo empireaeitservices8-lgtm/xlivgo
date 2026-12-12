@@ -1,0 +1,411 @@
+{
+  "info": {
+    "_postman_id": "b2e8d002-drvr-48cf-9bb5-xlivgodriver2",
+    "name": "XlivGo Driver (xlivgodriver)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "driver send otp",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"country_code\": \"+91\",\n  \"phone_number\": \"9847000001\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "https://xlivgodriver.pythonanywhere.com/api/driver/auth/send-otp/",
+          "protocol": "https",
+          "host": ["xlivgodriver", "pythonanywhere", "com"],
+          "path": ["api", "driver", "auth", "send-otp", ""]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "driver verify otp",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"country_code\": \"+91\",\n  \"phone_number\": \"9847000001\",\n  \"otp_code\": \"6665\",\n  \"fcm_token\": \"\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "https://xlivgodriver.pythonanywhere.com/api/driver/auth/verify-otp/",
+          "protocol": "https",
+          "host": ["xlivgodriver", "pythonanywhere", "com"],
+          "path": ["api", "driver", "auth", "verify-otp", ""]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "driver google login",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"provider\": \"google\",\n  \"email\": \"daniel.k@email.com\",\n  \"first_name\": \"Daniel\",\n  \"last_name\": \"Kurian\",\n  \"fcm_token\": \"\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "https://xlivgodriver.pythonanywhere.com/api/driver/auth/google-login/",
+          "protocol": "https",
+          "host": ["xlivgodriver", "pythonanywhere", "com"],
+          "path": ["api", "driver", "auth", "google-login", ""]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "driver logout",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Token faa3efc2319ea593d8375e62800d6835481d9d17" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "https://xlivgodriver.pythonanywhere.com/api/driver/auth/logout/",
+          "protocol": "https",
+          "host": ["xlivgodriver", "pythonanywhere", "com"],
+          "path": ["api", "driver", "auth", "logout", ""]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "driver onboarding personal",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Token faa3efc2319ea593d8375e62800d6835481d9d17" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"full_name\": \"Daniel Kurian\",\n  \"email\": \"daniel.k@email.com\",\n  \"city\": \"Kozhikode, Kerala\",\n  \"referral_code_used\": \"ZIPOALEX\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "https://xlivgodriver.pythonanywhere.com/api/driver/onboarding/personal/",
+          "protocol": "https",
+          "host": ["xlivgodriver", "pythonanywhere", "com"],
+          "path": ["api", "driver", "onboarding", "personal", ""]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "driver documents",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Token faa3efc2319ea593d8375e62800d6835481d9d17" }
+        ],
+        "url": {
+          "raw": "https://xlivgodriver.pythonanywhere.com/api/driver/documents/",
+          "protocol": "https",
+          "host": ["xlivgodriver", "pythonanywhere", "com"],
+          "path": ["api", "driver", "documents", ""]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "driver documents upload",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Token faa3efc2319ea593d8375e62800d6835481d9d17" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"doc_type\": \"driving_licence\",\n  \"valid_till\": \"2031-12-31\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "https://xlivgodriver.pythonanywhere.com/api/driver/documents/",
+          "protocol": "https",
+          "host": ["xlivgodriver", "pythonanywhere", "com"],
+          "path": ["api", "driver", "documents", ""]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "bank account",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Token faa3efc2319ea593d8375e62800d6835481d9d17" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"account_holder_name\": \"Daniel Kurian\",\n  \"bank_name\": \"HDFC Bank\",\n  \"account_number\": \"123456786721\",\n  \"ifsc_code\": \"HDFC0001234\",\n  \"upi_id\": \"daniel@upi\",\n  \"is_primary\": true\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "https://xlivgodriver.pythonanywhere.com/api/driver/bank-accounts/",
+          "protocol": "https",
+          "host": ["xlivgodriver", "pythonanywhere", "com"],
+          "path": ["api", "driver", "bank-accounts", ""]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "driver approval status",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Token faa3efc2319ea593d8375e62800d6835481d9d17" }
+        ],
+        "url": {
+          "raw": "https://xlivgodriver.pythonanywhere.com/api/driver/approval-status/",
+          "protocol": "https",
+          "host": ["xlivgodriver", "pythonanywhere", "com"],
+          "path": ["api", "driver", "approval-status", ""]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "driver home",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Token faa3efc2319ea593d8375e62800d6835481d9d17" }
+        ],
+        "url": {
+          "raw": "https://xlivgodriver.pythonanywhere.com/api/driver/home/",
+          "protocol": "https",
+          "host": ["xlivgodriver", "pythonanywhere", "com"],
+          "path": ["api", "driver", "home", ""]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "driver status",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Token faa3efc2319ea593d8375e62800d6835481d9d17" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"is_online\": true,\n  \"latitude\": \"11.258800\",\n  \"longitude\": \"75.780400\",\n  \"heading\": 45.0\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "https://xlivgodriver.pythonanywhere.com/api/driver/status/",
+          "protocol": "https",
+          "host": ["xlivgodriver", "pythonanywhere", "com"],
+          "path": ["api", "driver", "status", ""]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "surge zones",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Token faa3efc2319ea593d8375e62800d6835481d9d17" }
+        ],
+        "url": {
+          "raw": "https://xlivgodriver.pythonanywhere.com/api/driver/surge-zones/",
+          "protocol": "https",
+          "host": ["xlivgodriver", "pythonanywhere", "com"],
+          "path": ["api", "driver", "surge-zones", ""]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "driver earnings",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Token faa3efc2319ea593d8375e62800d6835481d9d17" }
+        ],
+        "url": {
+          "raw": "https://xlivgodriver.pythonanywhere.com/api/driver/earnings/?period=week",
+          "protocol": "https",
+          "host": ["xlivgodriver", "pythonanywhere", "com"],
+          "path": ["api", "driver", "earnings", ""],
+          "query": [{ "key": "period", "value": "week" }]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "driver incentives",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Token faa3efc2319ea593d8375e62800d6835481d9d17" }
+        ],
+        "url": {
+          "raw": "https://xlivgodriver.pythonanywhere.com/api/driver/incentives/",
+          "protocol": "https",
+          "host": ["xlivgodriver", "pythonanywhere", "com"],
+          "path": ["api", "driver", "incentives", ""]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "driver wallet",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Token faa3efc2319ea593d8375e62800d6835481d9d17" }
+        ],
+        "url": {
+          "raw": "https://xlivgodriver.pythonanywhere.com/api/driver/wallet/",
+          "protocol": "https",
+          "host": ["xlivgodriver", "pythonanywhere", "com"],
+          "path": ["api", "driver", "wallet", ""]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "wallet payout",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Token faa3efc2319ea593d8375e62800d6835481d9d17" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": \"500.00\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "https://xlivgodriver.pythonanywhere.com/api/driver/wallet/cash-out/",
+          "protocol": "https",
+          "host": ["xlivgodriver", "pythonanywhere", "com"],
+          "path": ["api", "driver", "wallet", "cash-out", ""]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "driver inbox",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Token faa3efc2319ea593d8375e62800d6835481d9d17" }
+        ],
+        "url": {
+          "raw": "https://xlivgodriver.pythonanywhere.com/api/driver/inbox/",
+          "protocol": "https",
+          "host": ["xlivgodriver", "pythonanywhere", "com"],
+          "path": ["api", "driver", "inbox", ""]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "driver profile view",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Token faa3efc2319ea593d8375e62800d6835481d9d17" }
+        ],
+        "url": {
+          "raw": "https://xlivgodriver.pythonanywhere.com/api/driver/profile/",
+          "protocol": "https",
+          "host": ["xlivgodriver", "pythonanywhere", "com"],
+          "path": ["api", "driver", "profile", ""]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "driver profile edit",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Token faa3efc2319ea593d8375e62800d6835481d9d17" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"full_name\": \"Daniel K\",\n  \"email\": \"daniel.k@email.com\",\n  \"city\": \"Kozhikode\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "https://xlivgodriver.pythonanywhere.com/api/driver/profile/",
+          "protocol": "https",
+          "host": ["xlivgodriver", "pythonanywhere", "com"],
+          "path": ["api", "driver", "profile", ""]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "driver create request",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Token faa3efc2319ea593d8375e62800d6835481d9d17" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "https://xlivgodriver.pythonanywhere.com/api/driver/rides/create-request/",
+          "protocol": "https",
+          "host": ["xlivgodriver", "pythonanywhere", "com"],
+          "path": ["api", "driver", "rides", "create-request", ""]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "ride request",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Token faa3efc2319ea593d8375e62800d6835481d9d17" }
+        ],
+        "url": {
+          "raw": "https://xlivgodriver.pythonanywhere.com/api/driver/rides/requests/",
+          "protocol": "https",
+          "host": ["xlivgodriver", "pythonanywhere", "com"],
+          "path": ["api", "driver", "rides", "requests", ""]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "ride accept",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Token faa3efc2319ea593d8375e62800d6835481d9d17" }
+        ],
+        "url": {
+          "raw": "https://xlivgodriver.pythonanywhere.com/api/driver/rides/4/accept/",
+          "protocol": "https",
+          "host": ["xlivgodriver", "pythonanywhere", "com"],
+          "path": ["api", "driver", "rides", "4", "accept", ""]
+        }
+      },
+      "response": []
+    }
+  ]
+}
+

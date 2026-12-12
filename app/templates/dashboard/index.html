@@ -1,0 +1,194 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Overview — Super Admin{% endblock %}
+{% block page_title %}Dashboard Overview{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+  <div class="stat-card grad-plum">
+    <div class="stat-top">
+      <div class="stat-label">Total Revenue</div>
+      <div class="stat-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      </div>
+    </div>
+    <div class="stat-value">₹{{ total_revenue }}</div>
+    <div class="stat-meta">{{ completed_rides }} completed of {{ total_rides }} total rides</div>
+  </div>
+
+  <div class="stat-card grad-rose">
+    <div class="stat-top">
+      <div class="stat-label">Registered Users</div>
+      <div class="stat-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      </div>
+    </div>
+    <div class="stat-value">{{ total_users }}</div>
+    <div class="stat-meta">Active app accounts</div>
+  </div>
+
+  <div class="stat-card grad-teal">
+    <div class="stat-top">
+      <div class="stat-label">Online Drivers</div>
+      <div class="stat-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </div>
+    </div>
+    <div class="stat-value">{{ online_drivers }} / {{ total_drivers }}</div>
+    <div class="stat-meta">Live on map right now</div>
+  </div>
+</div>
+
+<div class="quick-actions">
+  <a href="{% url 'dashboard-drivers' %}" class="qa-btn"><span class="qa-dot" style="background:#10B981;"></span>+ Add New Driver</a>
+  <a href="{% url 'dashboard-offers' %}" class="qa-btn"><span class="qa-dot" style="background:#E85D75;"></span>+ Create Promo Offer</a>
+  <a href="{% url 'dashboard-wallets' %}" class="qa-btn"><span class="qa-dot" style="background:#F59E0B;"></span>Credit User Wallet</a>
+</div>
+
+<div class="charts-grid">
+  <div class="card" style="margin-bottom:0;">
+    <div class="card-header">
+      <div class="card-title">Rides by Vehicle Category</div>
+      <span class="badge badge-purple">Live Analytics</span>
+    </div>
+    <div style="height:230px;"><canvas id="categoryChart"></canvas></div>
+  </div>
+  <div class="card" style="margin-bottom:0;">
+    <div class="card-header">
+      <div class="card-title">Ride Status Distribution</div>
+      <span class="badge badge-green">Real-time</span>
+    </div>
+    <div style="height:230px;"><canvas id="statusChart"></canvas></div>
+  </div>
+</div>
+
+<div class="two-col">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Recent Rides</div>
+      <a href="{% url 'dashboard-rides' %}" class="btn btn-outline btn-sm">View all</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Rider</th>
+            <th>Destination</th>
+            <th>Category</th>
+            <th>Fare</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ride in recent_rides %}
+          <tr>
+            <td>#{{ ride.id }}</td>
+            <td><strong>{{ ride.user.full_name }}</strong></td>
+            <td>{{ ride.dropoff_address }}</td>
+            <td><span class="badge badge-purple">{{ ride.vehicle_category.name }}</span></td>
+            <td><strong>₹{{ ride.total_fare }}</strong></td>
+            <td>
+              {% if ride.status == 'completed' %}
+                <span class="badge badge-green">Completed</span>
+              {% elif ride.status == 'cancelled' %}
+                <span class="badge badge-red">Cancelled</span>
+              {% else %}
+                <span class="badge badge-amber">{{ ride.get_status_display }}</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" style="color:var(--muted);">No rides yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Recent Wallet Activity</div>
+      <a href="{% url 'dashboard-wallets' %}" class="btn btn-outline btn-sm">Manage</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Rider</th>
+            <th>Title</th>
+            <th>Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for txn in recent_transactions %}
+          <tr>
+            <td>{{ txn.wallet.user.full_name }}</td>
+            <td>{{ txn.title }}</td>
+            <td>
+              {% if txn.transaction_type == 'credit' %}
+                <strong style="color:var(--success);">+₹{{ txn.amount }}</strong>
+              {% else %}
+                <strong style="color:var(--text);">-₹{{ txn.amount }}</strong>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="3" style="color:var(--muted);">No transactions yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+  const catLabels = {{ cat_labels_json|safe }};
+  const catCounts = {{ cat_counts_json|safe }};
+  const statusLabels = {{ status_labels_json|safe }};
+  const statusCounts = {{ status_counts_json|safe }};
+
+  new Chart(document.getElementById('categoryChart'), {
+    type: 'bar',
+    data: {
+      labels: catLabels,
+      datasets: [{
+        label: 'Rides',
+        data: catCounts,
+        backgroundColor: ['#704264', '#E85D75', '#10B981', '#F59E0B', '#6366F1'],
+        borderRadius: 10,
+        barThickness: 32
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#F2E9F0' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+
+  new Chart(document.getElementById('statusChart'), {
+    type: 'doughnut',
+    data: {
+      labels: statusLabels.length ? statusLabels : ['No Rides'],
+      datasets: [{
+        data: statusCounts.length ? statusCounts : [1],
+        backgroundColor: ['#10B981', '#704264', '#F59E0B', '#E85D75', '#6366F1', '#94A3B8'],
+        borderWidth: 0
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '68%',
+      plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, padding: 14 } } }
+    }
+  });
+</script>
+{% endblock %}

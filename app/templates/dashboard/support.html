@@ -1,0 +1,89 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Support & Safety — Super Admin{% endblock %}
+{% block page_title %}Support Tickets & Safety Contacts{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">Help Support Tickets ({{ tickets|length }})</div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Rider</th>
+          <th>Subject</th>
+          <th>Message</th>
+          <th>Status</th>
+          <th>Update</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in tickets %}
+        <tr>
+          <td>#{{ t.id }}</td>
+          <td><strong>{{ t.user.full_name }}</strong></td>
+          <td>{{ t.subject }}</td>
+          <td style="color:var(--muted);">{{ t.message }}</td>
+          <td>
+            {% if t.status == 'resolved' %}
+              <span class="badge badge-green">Resolved</span>
+            {% elif t.status == 'in_progress' %}
+              <span class="badge badge-amber">In Progress</span>
+            {% else %}
+              <span class="badge badge-red">Open</span>
+            {% endif %}
+          </td>
+          <td>
+            <form method="post" style="display:flex;gap:6px;">
+              {% csrf_token %}
+              <input type="hidden" name="ticket_id" value="{{ t.id }}">
+              <select name="status" style="padding:5px 8px;border-radius:8px;border:1px solid var(--border);font-size:12px;">
+                {% for key, label in status_choices %}
+                  <option value="{{ key }}" {% if t.status == key %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="btn btn-primary btn-sm">Save</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" style="color:var(--muted);">No support tickets yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">Registered Emergency Contacts ({{ contacts|length }})</div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Rider</th>
+          <th>Contact Name</th>
+          <th>Phone</th>
+          <th>Relationship</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in contacts %}
+        <tr>
+          <td><strong>{{ c.user.full_name }}</strong></td>
+          <td>{{ c.name }}</td>
+          <td>{{ c.phone_number }}</td>
+          <td>{{ c.relationship|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" style="color:var(--muted);">No emergency contacts yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+

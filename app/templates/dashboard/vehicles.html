@@ -1,0 +1,44 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Vehicle Pricing — Super Admin{% endblock %}
+{% block page_title %}Vehicle Categories & Pricing{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">Manage Ride Categories (Go, Premium, Auto, Bike, Comfort)</div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Category</th>
+          <th>Base Fare (₹)</th>
+          <th>Per KM (₹)</th>
+          <th>Min Fare (₹)</th>
+          <th>ETA (min)</th>
+          <th>Active</th>
+          <th>Save</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cat in categories %}
+        <tr>
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="category_id" value="{{ cat.id }}">
+            <td><strong>{{ cat.name }}</strong><br><span style="font-size:12px;color:var(--muted);">{{ cat.description }}</span></td>
+            <td><input name="base_fare" type="number" step="0.01" value="{{ cat.base_fare }}" style="width:90px;padding:6px 8px;border-radius:8px;border:1px solid var(--border);"></td>
+            <td><input name="per_km_rate" type="number" step="0.01" value="{{ cat.per_km_rate }}" style="width:90px;padding:6px 8px;border-radius:8px;border:1px solid var(--border);"></td>
+            <td><input name="minimum_fare" type="number" step="0.01" value="{{ cat.minimum_fare }}" style="width:90px;padding:6px 8px;border-radius:8px;border:1px solid var(--border);"></td>
+            <td><input name="eta_minutes" type="number" value="{{ cat.eta_minutes }}" style="width:70px;padding:6px 8px;border-radius:8px;border:1px solid var(--border);"></td>
+            <td><input name="is_active" type="checkbox" {% if cat.is_active %}checked{% endif %}></td>
+            <td><button type="submit" class="btn btn-primary btn-sm">Update</button></td>
+          </form>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
